@@ -10,6 +10,34 @@ Everything below ships with a way to check it — a labelled set, a holdout writ
 
 ---
 
+#### Latest build — [clear-pricer](https://github.com/tjromack/clear-pricer)
+
+Hospitals are required to publish every price they charge, and the files are public, mandated, and close to unusable. **clear-pricer** ingests three Chicago hospitals' price files, the full NPPES provider registry, and a synthetic FHIR population, reconciles them behind quality gates that fail the run, and republishes a clean dataset anyone can query with no account.
+
+| | |
+|---|---|
+| Charge rows published | 7,371,416 across 3 hospitals |
+| Providers under change-data-capture | 9,825,970 NPIs · type-2 history, not truncate-and-reload |
+| Synthetic FHIR R4 | 240,237 resources · 1,200,521 of 1,200,521 references resolve |
+| Quality gates | 80 dbt tests, every one able to fail the run |
+| Release | 13 Parquet files, byte-identical on a Linux runner and a Windows workstation |
+
+<sub>**Verified:** a deliberately broken input turned the Airflow run red and publish never ran · re-applying every NPPES file left the history identical by fingerprint · DuckDB ↔ Postgres parity checked on every publish · a watchdog that alerts if no run has *succeeded* in 26 hours.</sub>
+
+**Try it** — no clone, no account:
+
+```python
+import duckdb   # pip install duckdb
+R = "https://github.com/tjromack/clear-pricer/releases/latest/download"
+duckdb.sql(f"SELECT * FROM '{R}/rpt_npi_reconciliation.parquet'").show()
+```
+
+[Case study](https://tjromack.com/work/clear-pricer/) · [Schema-drift log](https://github.com/tjromack/clear-pricer/blob/main/docs/schema-drift-log.md) (22 entries on what the sources actually did) · [Same code, different price](https://github.com/tjromack/clear-pricer/blob/main/docs/analysis/price-variation.md) (the analysis)
+
+<sub>Python · Airflow 3 · dbt · DuckDB · PostgreSQL · Parquet · FastAPI · GitHub Actions · Synthea</sub>
+
+---
+
 #### Applied AI
 
 - **[Project Suver](https://github.com/tjromack/project-suver)** · [case study](https://tjromack.com/work/project-suver/) · [live demo](https://suver-demo.onrender.com)
@@ -24,7 +52,7 @@ Everything below ships with a way to check it — a labelled set, a holdout writ
   Grades an LLM system with deterministic rule checks and a calibrated judge — and validates itself before it grades anything else.
   <sub>**Verified:** judge calibrated against human labels; an injected break proven caught.</sub>
 
-- **[Payment-Integrity Claims Reviewer](https://github.com/tjromack/payment-integrity-reviewer)** · [case study](https://tjromack.com/work/payment-integrity-reviewer/) · [Live demo: Reviewer](https://payment-integrity-reviewer.onrender.com)
+- **[Payment-Integrity Claims Reviewer](https://github.com/tjromack/payment-integrity-reviewer)** · [case study](https://tjromack.com/work/payment-integrity-reviewer/) · [live demo](https://payment-integrity-reviewer.onrender.com)
   Rules detect, an LLM explains each flag grounded in the rule that fired, and a human approves, dismisses, or escalates. Synthetic claims only.
   <sub>**Verified:** detector scored on a holdout written to break it.</sub>
 
@@ -34,11 +62,13 @@ Everything below ships with a way to check it — a labelled set, a holdout writ
 
 #### Data engineering
 
-- **[Open311 Pipeline](https://github.com/tjromack/open311-pipeline)** (confirm slug) · [case study](https://tjromack.com/work/open311-pipeline/)
+- **[clear-pricer](https://github.com/tjromack/clear-pricer)** · [case study](https://tjromack.com/work/clear-pricer/) — see above.
+
+- **[Open311 Pipeline](https://github.com/tjromack/open311-pipeline)** · [case study](https://tjromack.com/work/open311-pipeline/)
   Kafka pipeline that has Claude assign urgency to Chicago 311 requests, merges them into DuckDB or Snowflake, and models SLA compliance in dbt.
   <sub>**Verified:** idempotent MERGEs, a dead-letter queue, and dbt tests that fail on drift.</sub>
 
-- **[NBA Daily ETL](https://github.com/tjromack/nba-daily-etl)** (confirm slug) · [case study](https://tjromack.com/work/nba-daily-etl/)
+- **[NBA Daily ETL](https://github.com/tjromack/nba-parquet)** · [case study](https://tjromack.com/work/nba-daily-etl/)
   Daily Airflow + PySpark pipeline that ran unattended through a full season, turning box scores into partitioned Parquet and model-ready features.
   <sub>**Verified:** leak-free walk-forward evaluation, reported against three named baselines even when the model loses.</sub>
 
@@ -52,7 +82,7 @@ Everything below ships with a way to check it — a labelled set, a holdout writ
 
 ---
 
-**Works in:** Python · SQL · FastAPI · PostgreSQL + pgvector · Airflow · PySpark · Kafka · dbt · DuckDB · Snowflake · Docker · Anthropic API · MCP
+**Works in:** Python · SQL · FastAPI · PostgreSQL + pgvector · Airflow · PySpark · Kafka · dbt · DuckDB · Snowflake · Parquet · FHIR R4 · Docker · GitHub Actions · Anthropic API · MCP
 
 **Open to** roles across data engineering, applied AI, and product & delivery — including forward-deployed work.
 
