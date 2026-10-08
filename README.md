@@ -44,7 +44,7 @@ duckdb.sql(f"SELECT * FROM '{R}/rpt_npi_reconciliation.parquet'").show()
   Sixteen AI tools on one no-prompt shell that cites a span of your own document or abstains, with PII tokenised before any model call.
   <sub>**Verified:** cite-or-abstain measured on a labelled set, and on a harder one whose misses are published.</sub>
 
-- **[MCP Suite](https://github.com/tjromack/mcp-suite)** · [case study](https://tjromack.com/work/mcp-suite/)
+- **[Bio-Med MCP](https://github.com/tjromack/mcp-suite)** · [case study](https://tjromack.com/work/mcp-suite/)
   Six MCP servers that put clinical trials, FDA drug data, and PubMed literature inside Claude as callable tools.
   <sub>**Verified:** retrieval scored against a labelled set rather than eyeballed, misses published.</sub>
 
